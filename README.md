@@ -60,3 +60,5 @@ Panic 风格版参考 [Panic](https://panic.com) 的电影感主打作品、细�
 3. 在仓库 Settings → Pages 填写同一个域名，或运行 `gh api -X PUT repos/glzlaohuai/NBProfile/pages -f cname=apps.hiimobapps.cn`，等证书签发后勾选 Enforce HTTPS。
 
 在 DNS 生效之前不要先填自定义域名，否则 `glzlaohuai.github.io/NBProfile/` 会跳转到还打不开的新域名。
+
+已知问题：`glzlaohuai.github.io` 根目录的 pwa-demo 注册了作用域为整个域名的 service worker，它的导航回退会接管 `/NBProfile/`。打开过 pwa-demo 的浏览器再访问本站，看到的是 pwa-demo；在开发者工具 Application → Service Workers 里注销它，或用无痕窗口即可。改用自定义域名后本站不再受影响；也可以在 pwa-demo 的 Workbox 配置里用 `navigateFallbackAllowlist` 把导航回退限制在它自己的路径。
