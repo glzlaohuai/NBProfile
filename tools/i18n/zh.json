@@ -164,5 +164,30 @@
     "heading": "没找到这个页面。",
     "body": "链接可能已失效，或是页面换了地址。",
     "cta": "浏览全部作品"
+  },
+  "panic": {
+    "title": "hiimobapps｜小工具和小游戏",
+    "featured": "精选作品",
+    "featured_cta": "了解 NotchAny",
+    "lines": {
+      "mac": "hiimobapps 给 Mac 做顺手的小工具。",
+      "iphone": "hiimobapps 往你的口袋里放了几个小东西。",
+      "games": "hiimobapps 建高塔，垒方块。",
+      "pets": "hiimobapps 还得喂像素宠物。"
+    },
+    "soon": "即将上架",
+    "follow": [
+      "想打个招呼，就",
+      "给我写封信",
+      "吧。"
+    ],
+    "help_title": "需要帮忙吗？",
+    "help": {
+      "goto": "选择作品：",
+      "goto_button": "查看帮助",
+      "mail": "写信给我：",
+      "store": "在 App Store 查看我的作品",
+      "lang": "Read this page in English"
+    }
   }
 }

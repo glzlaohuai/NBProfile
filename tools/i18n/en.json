@@ -164,5 +164,30 @@
     "heading": "Page not found.",
     "body": "The link may be out of date, or the page may have moved.",
     "cta": "Browse apps and games"
+  },
+  "panic": {
+    "title": "hiimobapps | Little apps and games",
+    "featured": "Featured",
+    "featured_cta": "Meet NotchAny",
+    "lines": {
+      "mac": "hiimobapps makes handy tools for the Mac.",
+      "iphone": "hiimobapps puts a few small things in your pocket.",
+      "games": "hiimobapps builds towers and stacks blocks.",
+      "pets": "hiimobapps has a pixel pet to feed."
+    },
+    "soon": "Soon",
+    "follow": [
+      "You can always ",
+      "email me",
+      " to say hello."
+    ],
+    "help_title": "Need a hand?",
+    "help": {
+      "goto": "Choose an app or game:",
+      "goto_button": "Get help",
+      "mail": "Email me at",
+      "store": "See my work on the App Store",
+      "lang": "阅读中文版"
+    }
   }
 }

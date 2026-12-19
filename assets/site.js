@@ -158,6 +158,15 @@
     }).observe(canvas);
   });
 
+  /* Panic-style footer: "Get help with [app] Go". */
+  document.querySelectorAll("form[data-goto]").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const url = form.querySelector("select")?.value;
+      if (url) window.location.href = url;
+    });
+  });
+
   /* Copy the contact address. */
   document.querySelectorAll("[data-copy]").forEach((button) => {
     const label = button.querySelector("[data-label]");

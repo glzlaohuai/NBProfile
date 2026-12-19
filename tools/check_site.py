@@ -16,7 +16,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = ["index.html", "zh/index.html", "404.html"]
+PAGES = ["index.html", "zh/index.html", "404.html", "panic/index.html", "zh/panic/index.html"]
 SITE = "https://hiimobapps.cn"
 
 

@@ -127,6 +127,14 @@ ICONS = {
     "moon": '<path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7z"/>',
     "copy": '<rect x="9" y="9" width="11.5" height="11.5" rx="2.5"/><path d="M5.5 15V6a2.5 2.5 0 0 1 2.5-2.5h8"/>',
     "check": '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    "laptop": '<rect x="4" y="5" width="16" height="11" rx="1.8"/><path d="M2 19h20"/>',
+    "phone": '<rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M11 18.5h2"/>',
+    "gamepad": '<path d="M7.5 8.5h9a4.5 4.5 0 0 1 4.3 5.8l-.9 3a2.4 2.4 0 0 1-4 1L14 16.5h-4l-1.9 1.8a2.4 2.4 0 0 1-4-1l-.9-3A4.5 4.5 0 0 1 7.5 8.5z"/><path d="M8 11.5v3M6.5 13h3M15.5 12.5h.01M17.5 14.5h.01"/>',
+    "paw": '<circle cx="6.8" cy="10" r="1.7"/><circle cx="10.3" cy="6.6" r="1.7"/><circle cx="14.3" cy="6.6" r="1.7"/><circle cx="17.8" cy="10" r="1.7"/><path d="M12.3 11.6c-2.6 0-5.2 3.4-5.2 5.6 0 1.6 1.2 2.4 2.6 2.4 1.1 0 1.7-.6 2.6-.6s1.5.6 2.6.6c1.4 0 2.6-.8 2.6-2.4 0-2.2-2.6-5.6-5.2-5.6z"/>',
+    "help": '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="m6 6 3.5 3.5M14.5 14.5 18 18M18 6l-3.5 3.5M9.5 14.5 6 18"/>',
+    "mail": '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/>',
+    "bag": '<path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+    "globe": '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.4 5.4 3.4 8.5s-1 6.1-3.4 8.5c-2.4-2.4-3.4-5.4-3.4-8.5s1-6.1 3.4-8.5z"/>',
 }
 
 
@@ -381,19 +389,24 @@ THEME_BOOT = ("(function(){var d=document.documentElement;d.classList.add('js');
               "try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')d.dataset.theme=t}catch(e){}})();")
 
 
-def head(p, title, desc, canonical=True, noindex=False):
+def head(p, title, desc, canonical=True, stylesheet="styles.css", light_only=False, noindex=False):
     c, lang = p.c, p.lang
-    css, js = p.url("styles.css") + "?v=" + version("styles.css"), p.url("site.js") + "?v=" + version("site.js")
+    css, js = p.url(stylesheet) + "?v=" + version(stylesheet), p.url("site.js") + "?v=" + version("site.js")
     o = other(lang)
     meta = [
         '<meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
         f"<title>{e(title)}</title>",
         f'<meta name="description" content="{e(desc)}">',
-        '<meta name="color-scheme" content="light dark">',
-        '<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">',
-        '<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">',
     ]
+    if light_only:
+        meta += ['<meta name="color-scheme" content="light">', '<meta name="theme-color" content="#111111">']
+    else:
+        meta += [
+            '<meta name="color-scheme" content="light dark">',
+            '<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">',
+            '<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">',
+        ]
     if noindex:
         meta.append('<meta name="robots" content="noindex">')
     if canonical:
@@ -476,6 +489,93 @@ def not_found():
 """
 
 
+# ------------------------------------------------------------------ Panic-style variant
+
+def panic_route(lang):
+    return "/panic/" if lang == "en" else "/zh/panic/"
+
+
+PANIC_LINE_ICONS = {"mac": "laptop", "iphone": "phone", "games": "gamepad"}
+
+
+def panic_app(p, slug):
+    app, t = APPS[slug], p.c["apps"][slug]
+    soon = f'<span class="pn-soon">{e(p.c["panic"]["soon"])}</span>' if app["status"] == "soon" else ""
+    return (f'<li><a class="pn-app" href="{e(app_href(slug, p.lang))}" title="{e(t["tagline"])}">'
+            f'{p.img(f"icons/{slug}.webp")}<span class="pn-name">{e(t["name"])}</span>{soon}</a></li>')
+
+
+def panic_line(lang, text):
+    """In Chinese, allow a line break only after the leading brand name."""
+    head_word, _, rest = text.partition(" ")
+    if lang != "zh" or not rest:
+        return e(text)
+    return e(head_word) + " " + e(rest).replace(" ", "&nbsp;")
+
+
+def panic_page(lang):
+    """A design alternative in the spirit of panic.com: sentence headings over big icons."""
+    p = Page(lang, "../" if lang == "en" else "../../")
+    c, k, h = p.c, p.c["panic"], p.c["panic"]["help"]
+    o = other(lang)
+    olang = COPY[o]["meta"]["html_lang"]
+    feat = "notchany"
+    email = DEV["email"]
+    cats = "".join(f"""
+      <section class="pn-cat" aria-labelledby="pn-{s["id"]}">
+        <h2 class="pn-line" id="pn-{s["id"]}">{icon(PANIC_LINE_ICONS[s["id"]], "pn-line-icon")}<span>{panic_line(lang, k["lines"][s["id"]])}</span></h2>
+        <ul class="pn-icons n{len(s["apps"])}">{"".join(panic_app(p, slug) for slug in s["apps"])}</ul>
+      </section>""" for s in SECTIONS)
+    pets = "".join(f'<span class="pet pet-{kind}"></span>' for kind in ("cat", "shiba", "corgi"))
+    every = [slug for s in SECTIONS for slug in s["apps"]]
+    options = "".join(f'<option value="{e(app_href(slug, lang))}">{e(c["apps"][slug]["name"])}</option>' for slug in every)
+    fallback = " · ".join(f'<a href="{e(app_href(slug, lang))}">{e(c["apps"][slug]["name"])}</a>' for slug in every)
+    f0, f1, f2 = k["follow"]
+    return f"""<!doctype html>
+<html lang="{c["meta"]["html_lang"]}">
+<head>
+  {head(p, k["title"], c["desc"], canonical=False, stylesheet="panic.css", light_only=True, noindex=True)}
+</head>
+<body class="pn">
+  <header class="pn-top">
+    <a class="pn-brand" href="{panic_route(lang)}">{brand_mark("bm-pn")}<span>hiimobapps</span></a>
+    <a class="pn-lang" href="{panic_route(o)}" hreflang="{olang}" lang="{olang}" title="{e(c["meta"]["switch_title"])}">{e(c["meta"]["switch_label"])}</a>
+  </header>
+  <main>
+    <section class="pn-hero" aria-labelledby="pn-featured">
+      <video class="pn-hero-media" muted loop playsinline preload="none" poster="{e(p.url(f"media/notchany-drop-{lang}.webp"))}" data-autoplay><source src="{e(p.url(f"media/notchany-drop-{lang}.mp4"))}" type="video/mp4"></video>
+      <div class="pn-hero-shade" aria-hidden="true"></div>
+      <div class="pn-hero-body">
+        <p class="pn-kicker">{e(k["featured"])}</p>
+        {p.img(f"icons/{feat}.webp", "pn-hero-icon", lazy=False)}
+        <h1 class="pn-hero-title" id="pn-featured">{e(c["apps"][feat]["name"])}</h1>
+        <p class="pn-hero-tag">{e(c["apps"][feat]["tagline"])}</p>
+        <a class="pn-hero-cta" href="{e(app_href(feat, lang))}">{e(k["featured_cta"])}{icon("arrow")}</a>
+      </div>
+    </section>
+    <div class="pn-body">{cats}
+      <section class="pn-cat" aria-labelledby="pn-pets">
+        <h2 class="pn-line" id="pn-pets">{icon("paw", "pn-line-icon")}<span>{panic_line(lang, k["lines"]["pets"])}</span></h2>
+        <a class="pn-pets" href="{e(app_href("desktoppet", lang))}" aria-label="{e(c["apps"]["desktoppet"]["name"])}">{pets}</a>
+      </section>
+      <p class="pn-follow">{e(f0)}<a href="mailto:{e(email)}">{e(f1)}</a>{e(f2)}</p>
+    </div>
+  </main>
+  <footer class="pn-foot">
+    <h2 class="pn-help-title">{e(k["help_title"])}</h2>
+    <ul class="pn-help">
+      <li><span class="pn-glyph g-blue">{icon("help")}</span><span>{e(h["goto"])}</span><form class="pn-goto" data-goto><select aria-label="{e(h["goto"])}">{options}</select><button type="submit">{e(h["goto_button"])}</button></form><noscript><span class="pn-fallback">{fallback}</span></noscript></li>
+      <li><span class="pn-glyph g-pink">{icon("mail")}</span><span>{e(h["mail"])}</span><a href="mailto:{e(email)}">{e(email)}</a></li>
+      <li><span class="pn-glyph g-orange">{icon("bag")}</span><a href="{e(DEV["app_store"])}">{e(h["store"])}</a></li>
+      <li><span class="pn-glyph g-green">{icon("globe")}</span><a href="{panic_route(o)}" hreflang="{olang}" lang="{olang}">{e(h["lang"])}</a></li>
+    </ul>
+    <p class="pn-legal">© {YEAR} hiimobapps · {e(c["footer"]["privacy"])}</p>
+  </footer>
+</body>
+</html>
+"""
+
+
 def sitemap():
     urls = []
     for lang in LANGS:
@@ -493,6 +593,8 @@ def outputs():
         ROOT / "index.html": page("en"),
         ROOT / "zh" / "index.html": page("zh"),
         ROOT / "404.html": not_found(),
+        ROOT / "panic" / "index.html": panic_page("en"),
+        ROOT / "zh" / "panic" / "index.html": panic_page("zh"),
         ROOT / "sitemap.xml": sitemap(),
         ROOT / "robots.txt": f"User-agent: *\nAllow: /\n\nSitemap: {ORIGIN}/sitemap.xml\n",
     }
