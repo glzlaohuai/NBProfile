@@ -1,0 +1,127 @@
+{
+  "developer": {
+    "app_store": "https://apps.apple.com/developer/id1198054659",
+    "email": "494763134@qq.com"
+  },
+  "sections": [
+    {"id": "mac", "apps": ["notchany", "pasteman", "tokenwise", "pinfolder", "mdman", "fancyweather"]},
+    {"id": "iphone", "apps": ["quietroom", "desktoppet", "nbcleaner", "aiglassaware"]},
+    {"id": "games", "apps": ["crystalbastion", "pileblocks"]}
+  ],
+  "apps": {
+    "notchany": {
+      "size": "2x2",
+      "status": "live",
+      "pricing": "trial",
+      "platforms": ["mac"],
+      "url": {"en": "https://notchany.com/en/", "zh": "https://notchany.com/"},
+      "category": "UtilitiesApplication",
+      "os": "macOS 15"
+    },
+    "pasteman": {
+      "size": "2x1",
+      "status": "live",
+      "pricing": "free",
+      "platforms": ["mac", "iphone", "ipad", "android"],
+      "app_store_id": "6837246536",
+      "url": {"en": "https://pasteman.hiimobapps.cn/en/", "zh": "https://pasteman.hiimobapps.cn/zh-Hans/"},
+      "category": "ProductivityApplication",
+      "os": "macOS 15, iOS 26, Android 10"
+    },
+    "tokenwise": {
+      "size": "1x1",
+      "status": "live",
+      "pricing": "paid",
+      "platforms": ["mac"],
+      "app_store_id": "6791952329",
+      "url": {"en": "https://tokenwise.hiimobapps.cn/", "zh": "https://tokenwise.hiimobapps.cn/zh/"},
+      "category": "DeveloperApplication",
+      "os": "macOS 14"
+    },
+    "pinfolder": {
+      "size": "1x1",
+      "status": "live",
+      "pricing": "paid",
+      "platforms": ["mac"],
+      "app_store_id": "6760896543",
+      "category": "UtilitiesApplication",
+      "os": "macOS 13"
+    },
+    "mdman": {
+      "size": "2x1",
+      "status": "soon",
+      "pricing": "free",
+      "platforms": ["mac"],
+      "url": {"en": "https://mdman.hiimobapps.cn/", "zh": "https://mdman.hiimobapps.cn/zh/"},
+      "category": "ProductivityApplication",
+      "os": "macOS 14"
+    },
+    "fancyweather": {
+      "size": "2x1",
+      "status": "soon",
+      "pricing": "free",
+      "platforms": ["mac"],
+      "app_store_id": "6843554553",
+      "url": {"en": "https://fancyweather.hiimobapps.cn/", "zh": "https://fancyweather.hiimobapps.cn/zh/"},
+      "category": "LifestyleApplication",
+      "os": "macOS 15"
+    },
+    "quietroom": {
+      "size": "1x2",
+      "status": "live",
+      "pricing": "free",
+      "platforms": ["iphone"],
+      "app_store_id": "6830026671",
+      "url": {"en": "https://quietroom.hiimobapps.cn/", "zh": "https://quietroom.hiimobapps.cn/zh/"},
+      "category": "LifestyleApplication",
+      "os": "iOS 18"
+    },
+    "desktoppet": {
+      "size": "2x1",
+      "status": "live",
+      "pricing": "free",
+      "platforms": ["iphone", "ipad"],
+      "app_store_id": "6827950166",
+      "category": "EntertainmentApplication",
+      "os": "iOS 17"
+    },
+    "nbcleaner": {
+      "size": "1x2",
+      "status": "live",
+      "pricing": "free",
+      "platforms": ["iphone"],
+      "app_store_id": "6842277237",
+      "category": "UtilitiesApplication",
+      "os": "iOS 18"
+    },
+    "aiglassaware": {
+      "size": "2x1",
+      "status": "live",
+      "pricing": "free",
+      "platforms": ["iphone", "ipad"],
+      "app_store_id": "6818393558",
+      "category": "UtilitiesApplication",
+      "os": "iOS 16"
+    },
+    "crystalbastion": {
+      "size": "2x1",
+      "status": "live",
+      "pricing": "free",
+      "platforms": ["iphone"],
+      "app_store_id": "6822701955",
+      "url": {"en": "https://crystal-bastion.hiimobapps.cn/en/", "zh": "https://crystal-bastion.hiimobapps.cn/zh-Hans/"},
+      "category": "GameApplication",
+      "os": "iOS 15"
+    },
+    "pileblocks": {
+      "size": "2x1",
+      "status": "live",
+      "pricing": "free",
+      "platforms": ["iphone", "ipad", "android"],
+      "app_store_id": "1209756020",
+      "url": {"en": "https://pile.hiimobapps.cn/", "zh": "https://pile.hiimobapps.cn/"},
+      "category": "GameApplication",
+      "os": "iOS 15"
+    }
+  }
+}

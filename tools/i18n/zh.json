@@ -1,0 +1,168 @@
+{
+  "meta": {
+    "lang": "zh",
+    "html_lang": "zh-Hans",
+    "locale": "zh_CN",
+    "label": "简体中文",
+    "switch_label": "EN",
+    "switch_title": "English"
+  },
+  "title": "hiimobapps｜Mac 和 iPhone 应用与游戏",
+  "desc": "为 Mac、iPhone 和 iPad 独立开发的 10 款 App 和 2 款游戏，包括 NotchAny、PasteMan、静室和垒方块。",
+  "skip": "跳到作品列表",
+  "nav": {
+    "label": "页面导航",
+    "apps": "作品",
+    "contact": "联系我",
+    "theme": "切换浅色或深色模式",
+    "home": "hiimobapps 首页"
+  },
+  "hero": {
+    "eyebrow": "独立开发者 hiimobapps",
+    "title": [
+      "我做小工具，",
+      "也做小游戏。"
+    ],
+    "lede": "把文件拖到 Mac 的刘海上压缩，在 iPhone 上听雨，或是在 iPad 上垒几层方块。",
+    "cta_primary": "浏览全部作品",
+    "cta_secondary": "在 App Store 查看",
+    "stats": [
+      {
+        "value": "12",
+        "label": "款作品"
+      },
+      {
+        "value": "9",
+        "label": "款已上架 App Store"
+      },
+      {
+        "value": "17",
+        "label": "种语言（单款最多）"
+      },
+      {
+        "value": "2017",
+        "label": "年首款作品上架"
+      }
+    ],
+    "dock_label": "全部作品"
+  },
+  "platforms": {
+    "mac": "Mac",
+    "iphone": "iPhone",
+    "ipad": "iPad",
+    "android": "Android"
+  },
+  "pricing": {
+    "free": "免费下载",
+    "paid": "付费",
+    "trial": "免费试用 7 天"
+  },
+  "status": {
+    "soon": "即将上架"
+  },
+  "sections": {
+    "mac": {
+      "eyebrow": "Mac",
+      "title": "把工具放在顺手的地方。",
+      "desc": "在刘海里处理文件，在菜单栏看用量，把常用文件夹放在桌面边缘。"
+    },
+    "iphone": {
+      "eyebrow": "iPhone 与 iPad",
+      "title": "听听雨，理理相册。",
+      "desc": "还可以陪像素小伙伴玩接球，或是看看附近有哪些蓝牙信号。"
+    },
+    "games": {
+      "eyebrow": "游戏",
+      "title": "再守一波，还是再垒一层？",
+      "desc": "在《晶堡守卫》里布塔迎敌，或在《垒方块》里重温掌机时光。"
+    }
+  },
+  "apps": {
+    "notchany": {
+      "name": "NotchAny",
+      "tagline": "Mac 刘海里的工具箱。",
+      "blurb": "指针悬停，工具托盘随即展开。拖入文件，松手就能识别文字、压缩或转换格式。"
+    },
+    "pasteman": {
+      "name": "PasteMan",
+      "tagline": "一键找回剪贴板记录。",
+      "blurb": "Mac 剪贴板历史通过你的 iCloud 同步到 iPhone 和 iPad。"
+    },
+    "tokenwise": {
+      "name": "TokenWise",
+      "tagline": "在菜单栏看 token 用量。",
+      "blurb": "在本机统计 Claude Code、Codex 等工具的用量。用量和对话都不上传。"
+    },
+    "pinfolder": {
+      "name": "PinFolder",
+      "tagline": "把文件夹钉在桌面边缘。",
+      "blurb": "常用文件夹可以分放在多个悬浮托盘里，用全局快捷键调出。"
+    },
+    "mdman": {
+      "name": "MDMan",
+      "tagline": "读写 Markdown。",
+      "blurb": "写作时可并排预览公式和 Mermaid 图表。文件始终留在原处。"
+    },
+    "fancyweather": {
+      "name": "FancyWeather",
+      "tagline": "让桌面下场雪。",
+      "blurb": "雪会积在窗口顶部和程序坞上。还有雨、雷暴、秋叶和彩灯。"
+    },
+    "quietroom": {
+      "name": "静室",
+      "tagline": "雨在左边，炉火在右边。",
+      "blurb": "在三维空间里摆放 36 种自然声音。离线也能听，还能定时渐弱。"
+    },
+    "desktoppet": {
+      "name": "DesktopPet",
+      "tagline": "主屏幕上的像素小伙伴。",
+      "blurb": "给它取名，喂零食，陪它玩接球。它还能住在锁屏和灵动岛上。"
+    },
+    "nbcleaner": {
+      "name": "NB 清理",
+      "tagline": "照片删不删，你说了算。",
+      "blurb": "找出重复、相似或模糊的照片，还有截图和大视频。分析都在手机上完成。"
+    },
+    "aiglassaware": {
+      "name": "AIGlassAware",
+      "tagline": "扫描附近的蓝牙信号。",
+      "blurb": "比对蓝牙广播与部分智能眼镜的特征。匹配只表示可能有关联，不能确认设备身份。"
+    },
+    "crystalbastion": {
+      "name": "晶堡守卫",
+      "tagline": "守得住十二波攻势吗？",
+      "blurb": "十五种防御塔，七个主题关卡。研究成果永久保留，离线也能玩。"
+    },
+    "pileblocks": {
+      "name": "垒方块",
+      "tagline": "复古掌机风的落块游戏。",
+      "blurb": "可换机身主题，棋局自动保存。2017 年上架，2026 年还在更新。"
+    }
+  },
+  "contact": {
+    "eyebrow": "联系",
+    "title": "有问题或建议？",
+    "body": "欢迎写信告诉我，也可以聊聊合作。",
+    "copy": "复制邮箱地址",
+    "copied": "已复制",
+    "store": "App Store 开发者主页"
+  },
+  "footer": {
+    "tagline": "一个人做的小工具和小游戏。",
+    "groups": {
+      "mac": "Mac",
+      "iphone": "iPhone 与 iPad",
+      "games": "游戏",
+      "more": "更多"
+    },
+    "privacy": "本站不使用 Cookie，也不做访问统计。",
+    "email": "邮箱",
+    "top": "回到顶部"
+  },
+  "notfound": {
+    "title": "页面不存在 · hiimobapps",
+    "heading": "没找到这个页面。",
+    "body": "链接可能已失效，或是页面换了地址。",
+    "cta": "浏览全部作品"
+  }
+}

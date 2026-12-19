@@ -1,0 +1,168 @@
+{
+  "meta": {
+    "lang": "en",
+    "html_lang": "en",
+    "locale": "en_US",
+    "label": "English",
+    "switch_label": "中文",
+    "switch_title": "简体中文"
+  },
+  "title": "hiimobapps | Apps and games for Mac, iPhone and iPad",
+  "desc": "Explore 10 apps and 2 games by one independent developer, from NotchAny and PasteMan for Mac to QuietRoom and Pile Blocks for iPhone.",
+  "skip": "Skip to apps and games",
+  "nav": {
+    "label": "Main navigation",
+    "apps": "Apps",
+    "contact": "Contact me",
+    "theme": "Switch between light and dark mode",
+    "home": "hiimobapps home"
+  },
+  "hero": {
+    "eyebrow": "hiimobapps · Independent developer",
+    "title": [
+      "I make apps.",
+      "And games, too."
+    ],
+    "lede": "Drop a file on your Mac’s notch to compress it, listen to rain on your iPhone, or stack a few blocks on your iPad.",
+    "cta_primary": "Browse my work",
+    "cta_secondary": "View on the App Store",
+    "stats": [
+      {
+        "value": "12",
+        "label": "apps and games"
+      },
+      {
+        "value": "9",
+        "label": "on the App Store"
+      },
+      {
+        "value": "17",
+        "label": "languages in one app"
+      },
+      {
+        "value": "2017",
+        "label": "first release"
+      }
+    ],
+    "dock_label": "All apps and games"
+  },
+  "platforms": {
+    "mac": "Mac",
+    "iphone": "iPhone",
+    "ipad": "iPad",
+    "android": "Android"
+  },
+  "pricing": {
+    "free": "Free download",
+    "paid": "Paid",
+    "trial": "7-day free trial"
+  },
+  "status": {
+    "soon": "Coming soon"
+  },
+  "sections": {
+    "mac": {
+      "eyebrow": "Mac",
+      "title": "Tools within easy reach.",
+      "desc": "Tools in the notch, token counts in the menu bar, and folders at the edge of your desktop."
+    },
+    "iphone": {
+      "eyebrow": "iPhone & iPad",
+      "title": "Listen to rain. Tidy up your photos.",
+      "desc": "Play catch with a pixel pal, or see which Bluetooth signals are nearby."
+    },
+    "games": {
+      "eyebrow": "Games",
+      "title": "One more wave or one more block?",
+      "desc": "Plan your defenses in Crystal Bastion or play a round of Pile Blocks, handheld style."
+    }
+  },
+  "apps": {
+    "notchany": {
+      "name": "NotchAny",
+      "tagline": "A toolbox in your Mac’s notch.",
+      "blurb": "Hover to open the tray. Drop a file to extract text, compress it, or change its format."
+    },
+    "pasteman": {
+      "name": "PasteMan",
+      "tagline": "Find what you copied with one keystroke.",
+      "blurb": "Your Mac clipboard history syncs to iPhone and iPad through iCloud."
+    },
+    "tokenwise": {
+      "name": "TokenWise",
+      "tagline": "Token usage in your menu bar.",
+      "blurb": "Track Claude Code, Codex, OpenCode, and Gemini. TokenWise never uploads your usage or chats."
+    },
+    "pinfolder": {
+      "name": "PinFolder",
+      "tagline": "Pin folders to the desktop edge.",
+      "blurb": "Organize folders in floating trays. Open them with a global shortcut."
+    },
+    "mdman": {
+      "name": "MDMan",
+      "tagline": "Read and edit Markdown.",
+      "blurb": "See a live preview next to your text, with math and Mermaid diagrams. Your files stay put."
+    },
+    "fancyweather": {
+      "name": "FancyWeather",
+      "tagline": "Let it snow on your Mac.",
+      "blurb": "Snow piles up on windows and the Dock. Try rain, thunderstorms, autumn leaves, or lights."
+    },
+    "quietroom": {
+      "name": "QuietRoom",
+      "tagline": "Rain on your left. A fire on your right.",
+      "blurb": "Place any of 36 nature sounds around you in 3D. Listen offline and set a fade-out timer."
+    },
+    "desktoppet": {
+      "name": "DesktopPet",
+      "tagline": "A pixel pal for your Home Screen.",
+      "blurb": "Name it, feed it, and play catch. It can live on the Lock Screen and Dynamic Island, too."
+    },
+    "nbcleaner": {
+      "name": "NB Cleaner",
+      "tagline": "You decide which photos go.",
+      "blurb": "Your iPhone checks for duplicates, similar or blurry photos, screenshots, and large videos."
+    },
+    "aiglassaware": {
+      "name": "AIGlassAware",
+      "tagline": "Scan nearby Bluetooth signals.",
+      "blurb": "Compare broadcasts with patterns linked to some smart glasses. A match is a clue, not proof."
+    },
+    "crystalbastion": {
+      "name": "Crystal Bastion",
+      "tagline": "Can you hold off 12 waves?",
+      "blurb": "15 tower types, 7 themed levels. Research carries over between games. Play offline."
+    },
+    "pileblocks": {
+      "name": "Pile Blocks",
+      "tagline": "Falling blocks, handheld style.",
+      "blurb": "Swap case themes. Games save automatically. First released in 2017, still updated in 2026."
+    }
+  },
+  "contact": {
+    "eyebrow": "Contact",
+    "title": "Questions or ideas?",
+    "body": "Send me an email. I’m also happy to talk about working together.",
+    "copy": "Copy email address",
+    "copied": "Copied",
+    "store": "App Store profile"
+  },
+  "footer": {
+    "tagline": "Little apps and games by one developer.",
+    "groups": {
+      "mac": "Mac",
+      "iphone": "iPhone & iPad",
+      "games": "Games",
+      "more": "More"
+    },
+    "privacy": "This site uses no cookies or analytics.",
+    "email": "Email",
+    "top": "Back to top"
+  },
+  "notfound": {
+    "title": "Page not found · hiimobapps",
+    "heading": "Page not found.",
+    "body": "The link may be out of date, or the page may have moved.",
+    "cta": "Browse apps and games"
+  }
+}
