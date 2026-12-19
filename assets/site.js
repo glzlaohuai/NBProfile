@@ -7,14 +7,15 @@
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
   const systemDark = matchMedia("(prefers-color-scheme: dark)");
 
-  /* Appearance: follow the system until the visitor picks light or dark. */
+  /* Appearance: follow the system until the visitor picks light or dark. The storage key
+     is namespaced because the site can share its origin with other github.io pages. */
   const toggle = document.querySelector("[data-theme-toggle]");
   const effectiveTheme = () =>
     root.dataset.theme === "dark" || (root.dataset.theme !== "light" && systemDark.matches) ? "dark" : "light";
   toggle?.addEventListener("click", () => {
     const next = effectiveTheme() === "dark" ? "light" : "dark";
     root.dataset.theme = next;
-    try { localStorage.setItem("theme", next); } catch { /* private mode */ }
+    try { localStorage.setItem("hiimobapps:theme", next); } catch { /* private mode */ }
   });
 
   /* Navigation bar gets its glass background once the page scrolls. */

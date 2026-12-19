@@ -1,0 +1,50 @@
+# Publishes the Bento site to GitHub Pages: https://glzlaohuai.github.io/NBProfile/
+# Only the Bento pages and their assets are deployed. The Panic-style variant
+# (panic/, zh/panic/, assets/panic.css), tools/ and the README stay in the repository.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the committed pages
+        run: |
+          python3 tools/build_site.py --check
+          python3 tools/check_site.py
+
+      - name: Collect the Bento site
+        run: |
+          mkdir -p _site/zh
+          cp index.html 404.html robots.txt sitemap.xml _site/
+          cp zh/index.html _site/zh/
+          cp -R assets _site/assets
+          rm -f _site/assets/panic.css
+          find _site -type f | sort
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v5

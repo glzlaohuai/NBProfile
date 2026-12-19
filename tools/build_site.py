@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 """Render the hiimobapps portfolio with the Python standard library.
 
-English is written to /index.html and Simplified Chinese to /zh/index.html,
-plus 404.html, sitemap.xml and robots.txt. App data lives in tools/apps.json,
-copy in tools/i18n/<lang>.json, images in assets/ (see tools/build_assets.py).
+English is written to index.html and Simplified Chinese to zh/index.html, plus
+404.html, sitemap.xml and robots.txt; a Panic-style variant goes to panic/ and
+zh/panic/. App data lives in tools/apps.json, copy in tools/i18n/<lang>.json,
+images in assets/ (see tools/build_assets.py).
+
+Links inside the pages are relative, so the site works from any folder.
+Absolute URLs (canonical, hreflang, Open Graph, sitemap, the 404 page) are
+built from SITE_URL.
 
 Usage:
     python3 tools/build_site.py          # write the pages
@@ -17,12 +22,18 @@ import struct
 import sys
 from html import escape
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 TOOLS = ROOT / "tools"
 ASSETS = ROOT / "assets"
 
-ORIGIN = "https://hiimobapps.cn"
+# Where the site is published: GitHub Pages, see .github/workflows/pages.yml. For a
+# custom domain, set e.g. "https://hiimobapps.cn/" here and the same domain in the
+# repository's Pages settings.
+SITE_URL = "https://glzlaohuai.github.io/NBProfile/"
+BASE_PATH = urlparse(SITE_URL).path  # "/NBProfile/"
+assert SITE_URL.endswith("/"), "SITE_URL must end with a slash"
 LANGS = ("en", "zh")
 YEAR = 2026
 # Mainland-China hosting requires the ICP filing number in the footer, linked to
@@ -42,8 +53,9 @@ def e(text):
     return escape(str(text), quote=True)
 
 
-def route(lang):
-    return "/" if lang == "en" else "/zh/"
+def lang_dir(lang):
+    """Site-relative directory of the main page in `lang`."""
+    return "" if lang == "en" else "zh/"
 
 
 def other(lang):
@@ -82,12 +94,18 @@ def version(rel):
 
 
 class Page:
-    """Per-language rendering context."""
+    """Rendering context for one generated page."""
 
-    def __init__(self, lang, base):
+    def __init__(self, lang, path):
         self.lang = lang
         self.c = COPY[lang]
-        self.base = base  # prefix for asset URLs: "", "../" or "/"
+        # `path` is the page's site-relative directory ("", "zh/", "panic/" ...). The
+        # 404 page is served at any depth, so it passes None and gets absolute paths.
+        self.base = BASE_PATH if path is None else "../" * path.count("/")
+
+    def href(self, target):
+        """Link to a site-relative directory such as "" or "zh/"."""
+        return self.base + target or "./"
 
     def url(self, rel):
         asset(rel)
@@ -229,13 +247,13 @@ def nav(p):
     return f"""
   <header class="nav" data-nav>
     <div class="container nav-inner">
-      <a class="brand" href="{route(p.lang)}" aria-label="{e(c["nav"]["home"])}">{brand_mark("bm-nav")}<span class="brand-name">hiimobapps</span></a>
+      <a class="brand" href="{p.href(lang_dir(p.lang))}" aria-label="{e(c["nav"]["home"])}">{brand_mark("bm-nav")}<span class="brand-name">hiimobapps</span></a>
       <nav class="nav-links" aria-label="{e(c["nav"]["label"])}">
         <a href="#apps">{e(c["nav"]["apps"])}</a>
         <a href="#contact">{e(c["nav"]["contact"])}</a>
       </nav>
       <div class="nav-actions">
-        <a class="nav-lang" href="{route(o)}" hreflang="{COPY[o]["meta"]["html_lang"]}" lang="{COPY[o]["meta"]["html_lang"]}" title="{e(c["meta"]["switch_title"])}">{e(c["meta"]["switch_label"])}</a>
+        <a class="nav-lang" href="{p.href(lang_dir(o))}" hreflang="{COPY[o]["meta"]["html_lang"]}" lang="{COPY[o]["meta"]["html_lang"]}" title="{e(c["meta"]["switch_title"])}">{e(c["meta"]["switch_label"])}</a>
         <button class="nav-theme" type="button" aria-label="{e(c["nav"]["theme"])}" title="{e(c["nav"]["theme"])}" data-theme-toggle>{icon("moon", "i i-moon")}{icon("sun", "i i-sun")}</button>
       </div>
     </div>
@@ -333,14 +351,14 @@ def footer(p):
     o = other(p.lang)
     more = (f'<li><a href="{e(DEV["app_store"])}">App Store</a></li>'
             f'<li><a href="mailto:{e(DEV["email"])}">{e(f["email"])}</a></li>'
-            f'<li><a href="{route(o)}" hreflang="{COPY[o]["meta"]["html_lang"]}" lang="{COPY[o]["meta"]["html_lang"]}">{e(COPY[o]["meta"]["label"])}</a></li>')
+            f'<li><a href="{p.href(lang_dir(o))}" hreflang="{COPY[o]["meta"]["html_lang"]}" lang="{COPY[o]["meta"]["html_lang"]}">{e(COPY[o]["meta"]["label"])}</a></li>')
     cols.append(f'<div><h2>{e(f["groups"]["more"])}</h2><ul>{more}</ul></div>')
     icp = f' · <a href="https://beian.miit.gov.cn/">{e(ICP)}</a>' if ICP else ""
     return f"""
   <footer class="footer">
     <div class="container footer-inner">
       <div class="footer-brand">
-        <a class="brand" href="{route(p.lang)}" aria-label="{e(c["nav"]["home"])}">{brand_mark("bm-foot")}<span class="brand-name">hiimobapps</span></a>
+        <a class="brand" href="{p.href(lang_dir(p.lang))}" aria-label="{e(c["nav"]["home"])}">{brand_mark("bm-foot")}<span class="brand-name">hiimobapps</span></a>
         <p>{e(f["tagline"])}</p>
       </div>
       <nav class="footer-cols" aria-label="hiimobapps">{"".join(cols)}</nav>
@@ -366,8 +384,8 @@ def json_ld(p):
                 "applicationCategory": app["category"],
                 "operatingSystem": app["os"],
                 "url": app_href(slug, p.lang),
-                "image": f"{ORIGIN}/assets/icons/{slug}.webp",
-                "author": {"@id": f"{ORIGIN}/#org"},
+                "image": f"{SITE_URL}assets/icons/{slug}.webp",
+                "author": {"@id": f"{SITE_URL}#org"},
             }
             if app_store_url(slug) and app["status"] == "live":
                 item["sameAs"] = app_store_url(slug)
@@ -375,10 +393,10 @@ def json_ld(p):
     graph = {
         "@context": "https://schema.org",
         "@graph": [
-            {"@type": "Organization", "@id": f"{ORIGIN}/#org", "name": "hiimobapps", "url": f"{ORIGIN}/",
-             "logo": f"{ORIGIN}/assets/apple-touch-icon.png", "email": DEV["email"], "sameAs": [DEV["app_store"]]},
-            {"@type": "WebSite", "@id": f"{ORIGIN}/#website", "url": f"{ORIGIN}{route(p.lang)}", "name": "hiimobapps",
-             "inLanguage": p.c["meta"]["html_lang"], "publisher": {"@id": f"{ORIGIN}/#org"}},
+            {"@type": "Organization", "@id": f"{SITE_URL}#org", "name": "hiimobapps", "url": SITE_URL,
+             "logo": f"{SITE_URL}assets/apple-touch-icon.png", "email": DEV["email"], "sameAs": [DEV["app_store"]]},
+            {"@type": "WebSite", "@id": f"{SITE_URL}#website", "url": SITE_URL + lang_dir(p.lang), "name": "hiimobapps",
+             "inLanguage": p.c["meta"]["html_lang"], "publisher": {"@id": f"{SITE_URL}#org"}},
             {"@type": "ItemList", "name": p.c["hero"]["dock_label"], "itemListElement": items},
         ],
     }
@@ -386,7 +404,7 @@ def json_ld(p):
 
 
 THEME_BOOT = ("(function(){var d=document.documentElement;d.classList.add('js');"
-              "try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')d.dataset.theme=t}catch(e){}})();")
+              "try{var t=localStorage.getItem('hiimobapps:theme');if(t==='light'||t==='dark')d.dataset.theme=t}catch(e){}})();")
 
 
 def head(p, title, desc, canonical=True, stylesheet="styles.css", light_only=False, noindex=False):
@@ -411,16 +429,16 @@ def head(p, title, desc, canonical=True, stylesheet="styles.css", light_only=Fal
         meta.append('<meta name="robots" content="noindex">')
     if canonical:
         meta += [
-            f'<link rel="canonical" href="{ORIGIN}{route(lang)}">',
-            f'<link rel="alternate" hreflang="en" href="{ORIGIN}/">',
-            f'<link rel="alternate" hreflang="zh-Hans" href="{ORIGIN}/zh/">',
-            f'<link rel="alternate" hreflang="x-default" href="{ORIGIN}/">',
+            f'<link rel="canonical" href="{SITE_URL}{lang_dir(lang)}">',
+            f'<link rel="alternate" hreflang="en" href="{SITE_URL}">',
+            f'<link rel="alternate" hreflang="zh-Hans" href="{SITE_URL}zh/">',
+            f'<link rel="alternate" hreflang="x-default" href="{SITE_URL}">',
             '<meta property="og:type" content="website">',
             '<meta property="og:site_name" content="hiimobapps">',
             f'<meta property="og:title" content="{e(title)}">',
             f'<meta property="og:description" content="{e(desc)}">',
-            f'<meta property="og:url" content="{ORIGIN}{route(lang)}">',
-            f'<meta property="og:image" content="{ORIGIN}/assets/og-{lang}.png">',
+            f'<meta property="og:url" content="{SITE_URL}{lang_dir(lang)}">',
+            f'<meta property="og:image" content="{SITE_URL}assets/og-{lang}.png">',
             '<meta property="og:image:width" content="1200">',
             '<meta property="og:image:height" content="630">',
             f'<meta property="og:locale" content="{c["meta"]["locale"]}">',
@@ -441,7 +459,7 @@ def head(p, title, desc, canonical=True, stylesheet="styles.css", light_only=Fal
 
 
 def page(lang):
-    p = Page(lang, "" if lang == "en" else "../")
+    p = Page(lang, lang_dir(lang))
     c = p.c
     groups = "".join(group(p, s) for s in SECTIONS)
     return f"""<!doctype html>
@@ -465,7 +483,7 @@ def page(lang):
 
 
 def not_found():
-    p = Page("en", "/")
+    p = Page("en", None)
     en, zh = COPY["en"]["notfound"], COPY["zh"]["notfound"]
     icons = "".join(p.img(f"icons/{slug}.webp", lazy=False) for s in SECTIONS for slug in s["apps"][:2])
     return f"""<!doctype html>
@@ -480,8 +498,8 @@ def not_found():
     <p>{e(en["body"])}</p>
     <p lang="zh-Hans">{e(zh["heading"])}{e(zh["body"])}</p>
     <div class="hero-cta">
-      <a class="btn btn-primary" href="/">{e(en["cta"])}</a>
-      <a class="btn btn-ghost" href="/zh/" lang="zh-Hans">{e(zh["cta"])}</a>
+      <a class="btn btn-primary" href="{p.href("")}">{e(en["cta"])}</a>
+      <a class="btn btn-ghost" href="{p.href("zh/")}" lang="zh-Hans">{e(zh["cta"])}</a>
     </div>
   </main>
 </body>
@@ -491,8 +509,8 @@ def not_found():
 
 # ------------------------------------------------------------------ Panic-style variant
 
-def panic_route(lang):
-    return "/panic/" if lang == "en" else "/zh/panic/"
+def panic_dir(lang):
+    return "panic/" if lang == "en" else "zh/panic/"
 
 
 PANIC_LINE_ICONS = {"mac": "laptop", "iphone": "phone", "games": "gamepad"}
@@ -515,7 +533,7 @@ def panic_line(lang, text):
 
 def panic_page(lang):
     """A design alternative in the spirit of panic.com: sentence headings over big icons."""
-    p = Page(lang, "../" if lang == "en" else "../../")
+    p = Page(lang, panic_dir(lang))
     c, k, h = p.c, p.c["panic"], p.c["panic"]["help"]
     o = other(lang)
     olang = COPY[o]["meta"]["html_lang"]
@@ -538,8 +556,8 @@ def panic_page(lang):
 </head>
 <body class="pn">
   <header class="pn-top">
-    <a class="pn-brand" href="{panic_route(lang)}">{brand_mark("bm-pn")}<span>hiimobapps</span></a>
-    <a class="pn-lang" href="{panic_route(o)}" hreflang="{olang}" lang="{olang}" title="{e(c["meta"]["switch_title"])}">{e(c["meta"]["switch_label"])}</a>
+    <a class="pn-brand" href="{p.href(panic_dir(lang))}">{brand_mark("bm-pn")}<span>hiimobapps</span></a>
+    <a class="pn-lang" href="{p.href(panic_dir(o))}" hreflang="{olang}" lang="{olang}" title="{e(c["meta"]["switch_title"])}">{e(c["meta"]["switch_label"])}</a>
   </header>
   <main>
     <section class="pn-hero" aria-labelledby="pn-featured">
@@ -567,7 +585,7 @@ def panic_page(lang):
       <li><span class="pn-glyph g-blue">{icon("help")}</span><span>{e(h["goto"])}</span><form class="pn-goto" data-goto><select aria-label="{e(h["goto"])}">{options}</select><button type="submit">{e(h["goto_button"])}</button></form><noscript><span class="pn-fallback">{fallback}</span></noscript></li>
       <li><span class="pn-glyph g-pink">{icon("mail")}</span><span>{e(h["mail"])}</span><a href="mailto:{e(email)}">{e(email)}</a></li>
       <li><span class="pn-glyph g-orange">{icon("bag")}</span><a href="{e(DEV["app_store"])}">{e(h["store"])}</a></li>
-      <li><span class="pn-glyph g-green">{icon("globe")}</span><a href="{panic_route(o)}" hreflang="{olang}" lang="{olang}">{e(h["lang"])}</a></li>
+      <li><span class="pn-glyph g-green">{icon("globe")}</span><a href="{p.href(panic_dir(o))}" hreflang="{olang}" lang="{olang}">{e(h["lang"])}</a></li>
     </ul>
     <p class="pn-legal">© {YEAR} hiimobapps · {e(c["footer"]["privacy"])}</p>
   </footer>
@@ -580,9 +598,9 @@ def sitemap():
     urls = []
     for lang in LANGS:
         alternates = "".join(
-            f'\n    <xhtml:link rel="alternate" hreflang="{h}" href="{ORIGIN}{r}"/>'
-            for h, r in (("en", "/"), ("zh-Hans", "/zh/"), ("x-default", "/")))
-        urls.append(f"  <url>\n    <loc>{ORIGIN}{route(lang)}</loc>{alternates}\n  </url>")
+            f'\n    <xhtml:link rel="alternate" hreflang="{h}" href="{SITE_URL}{d}"/>'
+            for h, d in (("en", ""), ("zh-Hans", "zh/"), ("x-default", "")))
+        urls.append(f"  <url>\n    <loc>{SITE_URL}{lang_dir(lang)}</loc>{alternates}\n  </url>")
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(urls) + "\n</urlset>\n")
@@ -596,7 +614,7 @@ def outputs():
         ROOT / "panic" / "index.html": panic_page("en"),
         ROOT / "zh" / "panic" / "index.html": panic_page("zh"),
         ROOT / "sitemap.xml": sitemap(),
-        ROOT / "robots.txt": f"User-agent: *\nAllow: /\n\nSitemap: {ORIGIN}/sitemap.xml\n",
+        ROOT / "robots.txt": f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n",
     }
 
 

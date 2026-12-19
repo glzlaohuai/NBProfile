@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://hiimobapps.cn/sitemap.xml
+Sitemap: https://glzlaohuai.github.io/NBProfile/sitemap.xml

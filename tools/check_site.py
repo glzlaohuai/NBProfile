@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Check the generated pages: local files exist, in-page anchors resolve, images
-have alt text, nothing is loaded from another origin, and (with --online) that
-outbound links answer.
+"""Check the generated pages: links and files resolve, in-page anchors exist,
+images have alt text, nothing is loaded from another origin, absolute URLs
+(canonical, hreflang, Open Graph, sitemap) point at generated files, and (with
+--online) that outbound links answer.
 
 Usage:
     python3 tools/check_site.py
@@ -9,21 +10,23 @@ Usage:
 """
 
 import argparse
+import posixpath
+import re
 import sys
 import urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin, urlparse
+
+from build_site import BASE_PATH, SITE_URL  # tools/ is on sys.path when run as a script
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = ["index.html", "zh/index.html", "404.html", "panic/index.html", "zh/panic/index.html"]
-SITE = "https://hiimobapps.cn"
 
 
 class Collector(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.ids, self.refs, self.loads, self.problems = set(), [], [], []
+        self.ids, self.refs, self.loads, self.urls, self.problems = set(), [], [], [], []
         self.h1 = 0
 
     def handle_starttag(self, tag, attrs):
@@ -43,17 +46,32 @@ class Collector(HTMLParser):
                 self.loads.append(a[key])
         if tag == "link" and a.get("rel") in ("stylesheet", "icon", "apple-touch-icon"):
             self.loads.append(a["href"])
+        if tag == "link" and a.get("rel") in ("canonical", "alternate"):
+            self.urls.append(a["href"])
+        if tag == "meta" and a.get("property") in ("og:url", "og:image"):
+            self.urls.append(a["content"])
 
 
-def local_path(page, ref):
-    url = urljoin(f"{SITE}/{page}", ref)
-    parsed = urlparse(url)
-    if parsed.netloc != urlparse(SITE).netloc:
-        return None
-    path = parsed.path
-    if path.endswith("/"):
-        path += "index.html"
-    return ROOT / path.lstrip("/")
+def resolve(page, ref):
+    """The file under ROOT that `ref` on `page` points to, or None if it leaves the site."""
+    ref = ref.split("#")[0].split("?")[0]
+    if ref.startswith(("http://", "https://")):
+        if not ref.startswith(SITE_URL):
+            return None
+        rel = ref[len(SITE_URL):]
+    elif ref.startswith("/"):
+        if not ref.startswith(BASE_PATH):
+            return None
+        rel = ref[len(BASE_PATH):]
+    else:
+        rel = posixpath.normpath(posixpath.join(posixpath.dirname(page), ref))
+        if rel == ".." or rel.startswith("../"):
+            return None
+        rel = "" if rel == "." else rel
+    target = ROOT / rel
+    if rel == "" or ref.endswith("/") or target.is_dir():
+        target = target / "index.html"
+    return target
 
 
 def main():
@@ -69,11 +87,15 @@ def main():
         if page != "404.html" and c.h1 != 1:
             problems.append(f"{page}: expected one <h1>, found {c.h1}")
         for ref in c.loads:
-            target = local_path(page, ref) if not ref.startswith("/") else ROOT / ref.split("?")[0].lstrip("/")
+            target = resolve(page, ref)
             if target is None:
-                problems.append(f"{page}: loads a third-party resource: {ref}")
-            elif not Path(str(target).split("?")[0]).exists():
+                problems.append(f"{page}: loads a resource from outside the site: {ref}")
+            elif not target.exists():
                 problems.append(f"{page}: missing file for {ref}")
+        for url in c.urls:
+            target = resolve(page, url)
+            if not url.startswith(SITE_URL) or target is None or not target.exists():
+                problems.append(f"{page}: absolute URL does not point at a generated file: {url}")
         for ref in c.refs:
             if ref.startswith("#"):
                 if ref[1:] not in c.ids:
@@ -85,11 +107,16 @@ def main():
             elif ref.startswith("https://"):
                 outbound.add(ref)
             else:
-                target = ROOT / ref.lstrip("/") if ref.startswith("/") else local_path(page, ref)
-                if target and target.is_dir():
-                    target = target / "index.html"
-                if not target or not target.exists():
+                target = resolve(page, ref)
+                if target is None or not target.exists():
                     problems.append(f"{page}: broken link {ref}")
+    sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+    for url in re.findall(r'(?:<loc>|href=")([^<"]+)', sitemap):
+        target = resolve("sitemap.xml", url)
+        if not url.startswith(SITE_URL) or target is None or not target.exists():
+            problems.append(f"sitemap.xml: {url} does not point at a generated file")
+    if f"Sitemap: {SITE_URL}sitemap.xml" not in (ROOT / "robots.txt").read_text(encoding="utf-8"):
+        problems.append("robots.txt: the sitemap URL does not match SITE_URL")
     if args.online:
         for url in sorted(outbound):
             try:
